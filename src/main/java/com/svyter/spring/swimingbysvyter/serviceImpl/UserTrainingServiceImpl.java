@@ -68,15 +68,17 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
             List<UserTrainings> userTrainings = new ArrayList<>();
             while (allCountTrain > 0) {
                 for (Trainings train : trainings) {
-                    UserTrainings userTraining = new UserTrainings(train, customers, false, false);
-                    userTrainings.add(userTraining);
-                    train.getUserTrainings().add(userTraining);
-                    customers.getUserTrainings().add(userTraining);
+                        UserTrainings userTraining = new UserTrainings(train, customers, false, false);
+                        userTrainings.add(userTraining);
+                        train.getUserTrainings().add(userTraining);
+                        customers.getUserTrainings().add(userTraining);
 
-                    trainingsRepo.save(train);
-                    customersRepo.save(customers);
-                    userListTrainingsRepo.save(userTraining);
-                    allCountTrain--;
+                        trainingsRepo.save(train);
+                        customersRepo.save(customers);
+                        userListTrainingsRepo.save(userTraining);
+
+                        allCountTrain--;
+                        if (allCountTrain == 0) break;
                 }
             }
 
