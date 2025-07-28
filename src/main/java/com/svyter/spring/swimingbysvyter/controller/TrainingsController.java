@@ -32,7 +32,7 @@ public class TrainingsController {
         return ResponseEntity.ok().body(HttpStatus.OK);
     }
 
-    @GetMapping()
+    @GetMapping
     public ResponseEntity getTrainings() {
         return ResponseEntity.ok().body(trainingsService.readTrainings());
     }
