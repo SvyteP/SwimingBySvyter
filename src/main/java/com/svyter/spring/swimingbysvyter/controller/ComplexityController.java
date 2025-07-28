@@ -2,12 +2,14 @@ package com.svyter.spring.swimingbysvyter.controller;
 
 import com.svyter.spring.swimingbysvyter.dto.ComplexityDTO;
 import com.svyter.spring.swimingbysvyter.service.ComplexityService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+@Tag(name = "Complexity", description = "Controller for complexity")
 @RestController
 @Validated
 @RequestMapping("/compl")
@@ -19,11 +21,6 @@ public class ComplexityController {
         this.complexityService = complexityService;
     }
 
-    @PostMapping("/admin")
-    public ResponseEntity createComplexity(@RequestBody ComplexityDTO complexityDTO) {
-        complexityService.createComplexity(complexityDTO);
-        return ResponseEntity.ok().body(HttpStatus.CREATED);
-    }
 
     @GetMapping("/get")
     public ResponseEntity getComplexities() {
@@ -34,21 +31,5 @@ public class ComplexityController {
     public ResponseEntity getComplexity(@PathVariable Long id) {
         return ResponseEntity.ok().body(complexityService.readComplexity(id));
     }
-
-    @PutMapping("/admin/{id}")
-    public ResponseEntity updateComplexity(@RequestBody ComplexityDTO complexityDTO,
-                                           @PathVariable Long id) {
-
-        complexityService.editComplexity(complexityDTO, id);
-        return ResponseEntity.ok().body(HttpStatus.OK);
-
-    }
-
-    @DeleteMapping("/admin/{id}")
-    public ResponseEntity delComplexity(@PathVariable Long id) {
-        complexityService.delComplexity(id);
-        return ResponseEntity.ok().body(HttpStatus.OK);
-    }
-
 }
 
