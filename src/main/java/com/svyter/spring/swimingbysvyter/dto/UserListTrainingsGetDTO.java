@@ -12,21 +12,22 @@ public class UserListTrainingsGetDTO implements DTO {
     private boolean likeTrain;
     private boolean completed;
 
-    public UserListTrainingsGetDTO() {}
+    public UserListTrainingsGetDTO() {
+    }
 
-    public UserListTrainingsGetDTO(CustomersGetDTO customersGetDTO, TrainingsDTO trainingsDTO, boolean likeTrain, boolean complited,Long id) {
+    public UserListTrainingsGetDTO(CustomersGetDTO customersGetDTO, TrainingsDTO trainingsDTO, boolean likeTrain, boolean complited, Long id) {
         this.customersGetDTO = customersGetDTO;
         this.trainingsDTO = trainingsDTO;
         this.likeTrain = likeTrain;
         this.completed = complited;
         this.id = id;
     }
-    public static UserListTrainingsGetDTO convertToModel (UserTrainings userListTrainings)
-    {
+
+    public static UserListTrainingsGetDTO convertToModel(UserTrainings userListTrainings) {
         UserListTrainingsGetDTO userListTrainingsGetDTO = new UserListTrainingsGetDTO(CustomersGetDTO.convertCustomersToModel(userListTrainings.getCustomers()),
-                                                                                            TrainingsDTO.convertToModel(userListTrainings.getTrainings()),
-                                                                                            userListTrainings.isLikeTrain(),
-                                                                                            userListTrainings.isCompleted(),userListTrainings.getId());
+                TrainingsDTO.convertToModel(userListTrainings.getTrainings()),
+                userListTrainings.isLikeTrain(),
+                userListTrainings.isCompleted(), userListTrainings.getId());
         return userListTrainingsGetDTO;
     }
 }

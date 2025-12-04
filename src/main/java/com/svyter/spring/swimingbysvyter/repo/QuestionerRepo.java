@@ -7,6 +7,6 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface QuestionerRepo extends CrudRepository<Questioner,Long> {
+public interface QuestionerRepo extends CrudRepository<Questioner, Long> {
     Optional<Questioner> findByCustomersId(Long id);
 }

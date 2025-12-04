@@ -1,7 +1,6 @@
 package com.svyter.spring.swimingbysvyter.dto;
 
 import com.svyter.spring.swimingbysvyter.dto.base.DTO;
-import com.svyter.spring.swimingbysvyter.entity.Inventory;
 import com.svyter.spring.swimingbysvyter.entity.Trainings;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
@@ -40,13 +39,12 @@ public class TrainingsDTO implements DTO {
         this.complexity = complexity;
     }
 
-    public static TrainingsDTO convertToModel(Trainings trainings)
-    {
-        TrainingsDTO trainingsDTO = new TrainingsDTO(trainings.getName(),trainings.getWarmUp(),
-                                                            trainings.getMainTraining(), trainings.getHitch()
-                                                            ,trainings.getInventories().stream().
-                                                                    map(InventoryDto::convertToModel).toList(),
-                                                            ComplexityDTO.convertToModel(trainings.getComplexity()));
+    public static TrainingsDTO convertToModel(Trainings trainings) {
+        TrainingsDTO trainingsDTO = new TrainingsDTO(trainings.getName(), trainings.getWarmUp(),
+                trainings.getMainTraining(), trainings.getHitch()
+                , trainings.getInventories().stream().
+                map(InventoryDto::convertToModel).toList(),
+                ComplexityDTO.convertToModel(trainings.getComplexity()));
         return trainingsDTO;
     }
 }

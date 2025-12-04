@@ -1,14 +1,11 @@
 package com.svyter.spring.swimingbysvyter.serviceImpl;
 
 import com.svyter.spring.swimingbysvyter.dto.CustomerLoginDTO;
-import com.svyter.spring.swimingbysvyter.dto.CustomersGetDTO;
 import com.svyter.spring.swimingbysvyter.dto.CustomersGetWithTokenDTO;
 import com.svyter.spring.swimingbysvyter.dto.CustomersRegDTO;
 import com.svyter.spring.swimingbysvyter.dto.base.ResponseDTO;
-import com.svyter.spring.swimingbysvyter.exception.DataAlreadyExistException;
-import com.svyter.spring.swimingbysvyter.exception.NotFoundDataException;
-import com.svyter.spring.swimingbysvyter.repo.CustomersRepo;
 import com.svyter.spring.swimingbysvyter.entity.Customers;
+import com.svyter.spring.swimingbysvyter.repo.CustomersRepo;
 import com.svyter.spring.swimingbysvyter.security.AuthUtils;
 import com.svyter.spring.swimingbysvyter.service.AuthServices;
 import com.svyter.spring.swimingbysvyter.service.CustomersService;
@@ -19,7 +16,6 @@ import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
-import java.util.Locale;
 
 @Service
 public class AuthServiceImpl implements AuthServices {
@@ -43,7 +39,7 @@ public class AuthServiceImpl implements AuthServices {
         Customers customer = customersService.createCustomer(regModel);
         Base64.Decoder decoder = Base64.getDecoder();
         String password = new String(decoder.decode(regModel.getPass()), StandardCharsets.UTF_8);
-        return authUtils.authenticationUser(customer.getEmail(),password);
+        return authUtils.authenticationUser(customer.getEmail(), password);
     }
 
     @Override

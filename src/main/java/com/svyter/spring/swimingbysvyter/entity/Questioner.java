@@ -1,11 +1,9 @@
 package com.svyter.spring.swimingbysvyter.entity;
 
 import com.svyter.spring.swimingbysvyter.dto.ComplexityDTO;
-import jakarta.persistence.*;
-
 import com.svyter.spring.swimingbysvyter.dto.CustomersGetDTO;
+import jakarta.persistence.*;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 @Data
 @Entity
@@ -32,7 +30,7 @@ public class Questioner {
     @JoinColumn(name = "complexity_id")
     private Complexity complexity;
 
-    @OneToOne(cascade = CascadeType.ALL,mappedBy = "questioner")
+    @OneToOne(cascade = CascadeType.ALL, mappedBy = "questioner")
     private Customers customers;
 
     public Questioner() {
@@ -55,7 +53,7 @@ public class Questioner {
                 ", lengthPool=" + lengthPool +
                 ", gender='" + gender + '\'' +
                 ", age=" + age +
-                ", complexity='" + ( complexity != null ? ComplexityDTO.convertToModel(complexity).toString() : "null" ) + '\'' +
+                ", complexity='" + (complexity != null ? ComplexityDTO.convertToModel(complexity).toString() : "null") + '\'' +
                 ", timeTrain=" + timeTrain +
                 ", countWeek=" + countWeek +
                 ", countTrainOneWeek=" + countTrainOneWeek +

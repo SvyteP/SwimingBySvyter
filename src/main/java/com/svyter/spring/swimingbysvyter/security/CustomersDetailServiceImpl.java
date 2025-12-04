@@ -1,7 +1,7 @@
 package com.svyter.spring.swimingbysvyter.security;
 
-import com.svyter.spring.swimingbysvyter.repo.CustomersRepo;
 import com.svyter.spring.swimingbysvyter.entity.Customers;
+import com.svyter.spring.swimingbysvyter.repo.CustomersRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.security.core.userdetails.User;
@@ -14,8 +14,9 @@ import java.util.Locale;
 
 @Service
 public class CustomersDetailServiceImpl implements UserDetailsService {
-    private CustomersRepo customersRepo;
-    private MessageSource messageSource;
+    private final CustomersRepo customersRepo;
+    private final MessageSource messageSource;
+
     @Autowired
     public CustomersDetailServiceImpl(CustomersRepo customersRepo, MessageSource messageSource) {
         this.customersRepo = customersRepo;
@@ -24,7 +25,7 @@ public class CustomersDetailServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Customers customers =  customersRepo.findByEmail(email)
+        Customers customers = customersRepo.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException(messageSource.getMessage("error.customer.notfound",
                         new Object[]{"email " + email},
                         Locale.getDefault())));

@@ -7,8 +7,10 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface ComplexityRepo extends CrudRepository<Complexity,Long> {
+public interface ComplexityRepo extends CrudRepository<Complexity, Long> {
     boolean existsByName(String name);
+
     List<Complexity> findAll(); // нужно это убрать переопределяет метод родителя не хорошо так делать
+
     Complexity findByName(String name);
 }

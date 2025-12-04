@@ -5,7 +5,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 @Data
-public class ResponseDTO <T> implements DTO{
+public class ResponseDTO<T> implements DTO {
     private T data;
     private LocalDateTime dateTime;
 

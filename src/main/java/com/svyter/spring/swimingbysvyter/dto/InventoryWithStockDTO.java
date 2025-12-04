@@ -18,9 +18,8 @@ public class InventoryWithStockDTO {
         this.isStock = isStock;
     }
 
-    public static InventoryWithStockDTO convertToModel(Inventory inventory, Boolean isStock)
-    {
-        return new InventoryWithStockDTO(inventory.getId(), inventory.getName(),isStock);
+    public static InventoryWithStockDTO convertToModel(Inventory inventory, Boolean isStock) {
+        return new InventoryWithStockDTO(inventory.getId(), inventory.getName(), isStock);
     }
 
 }

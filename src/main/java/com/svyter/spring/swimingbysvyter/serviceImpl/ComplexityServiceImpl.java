@@ -1,14 +1,13 @@
 package com.svyter.spring.swimingbysvyter.serviceImpl;
 
+import com.svyter.spring.swimingbysvyter.dto.ComplexityDTO;
 import com.svyter.spring.swimingbysvyter.dto.base.ResponseDTO;
+import com.svyter.spring.swimingbysvyter.entity.Complexity;
 import com.svyter.spring.swimingbysvyter.exception.DataAlreadyExistException;
 import com.svyter.spring.swimingbysvyter.exception.NotFoundDataException;
 import com.svyter.spring.swimingbysvyter.repo.ComplexityRepo;
-import com.svyter.spring.swimingbysvyter.entity.Complexity;
-import com.svyter.spring.swimingbysvyter.dto.ComplexityDTO;
 import com.svyter.spring.swimingbysvyter.service.ComplexityService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cglib.core.Local;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
@@ -38,7 +37,7 @@ public class ComplexityServiceImpl implements ComplexityService {
     }
 
     @Override
-    public  ResponseDTO<List<ComplexityDTO>> readComplexities() {
+    public ResponseDTO<List<ComplexityDTO>> readComplexities() {
         return new ResponseDTO<>(complexityRepo.findAll().stream().map(ComplexityDTO::convertToModel).toList()); //Изменить!
     }
 

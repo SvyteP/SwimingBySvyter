@@ -2,12 +2,10 @@ package com.svyter.spring.swimingbysvyter.dto;
 
 import com.svyter.spring.swimingbysvyter.dto.base.DTO;
 import com.svyter.spring.swimingbysvyter.entity.Questioner;
-
-import jakarta.validation.constraints.NotNull;
-import lombok.Data;
-
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import lombok.Data;
 
 @Data
 public class QuestionerDTO implements DTO {
@@ -41,13 +39,13 @@ public class QuestionerDTO implements DTO {
         this.countTrainOneWeek = countTrainOneWeek;
     }
 
-    public  static QuestionerDTO questionerConvertor(Questioner questioner){
+    public static QuestionerDTO questionerConvertor(Questioner questioner) {
         if (questioner == null) return null;
 
-        QuestionerDTO questionerDTO = new QuestionerDTO(questioner.getLengthPool(),questioner.getGender(),
-                                                questioner.getAge(),ComplexityDTO.convertToModel(questioner.getComplexity()),
-                                                questioner.getTimeTrain(),questioner.getCountWeek(),
-                                                questioner.getCountTrainOneWeek() );
+        QuestionerDTO questionerDTO = new QuestionerDTO(questioner.getLengthPool(), questioner.getGender(),
+                questioner.getAge(), ComplexityDTO.convertToModel(questioner.getComplexity()),
+                questioner.getTimeTrain(), questioner.getCountWeek(),
+                questioner.getCountTrainOneWeek());
         return questionerDTO;
     }
 

@@ -15,13 +15,15 @@ public class Complexity {
     @Column(name = "name")
     private String name;
 
-    @OneToMany(fetch = FetchType.LAZY,mappedBy = "complexity")
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "complexity")
     private List<Questioner> questioners;
 
     @OneToMany(mappedBy = "complexity")
     private List<Trainings> trainings;
 
-    public Complexity() {}
+    public Complexity() {
+    }
+
     public Complexity(String name) {
         this.name = name;
     }

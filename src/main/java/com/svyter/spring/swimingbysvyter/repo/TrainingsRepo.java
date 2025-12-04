@@ -11,7 +11,9 @@ import java.util.List;
 @Repository
 public interface TrainingsRepo extends CrudRepository<Trainings, Long> {
     List<Trainings> findAll();
+
     boolean existsByName(String name);
+
     @Query(value = """
             SELECT t.*
             FROM trainings t

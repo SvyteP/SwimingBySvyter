@@ -1,17 +1,15 @@
 package com.svyter.spring.swimingbysvyter.serviceImpl;
 
+import com.svyter.spring.swimingbysvyter.dto.CustomersGetDTO;
 import com.svyter.spring.swimingbysvyter.dto.CustomersRegDTO;
-import com.svyter.spring.swimingbysvyter.dto.QuestionerDTO;
 import com.svyter.spring.swimingbysvyter.entity.Categories;
+import com.svyter.spring.swimingbysvyter.entity.Customers;
 import com.svyter.spring.swimingbysvyter.entity.Questioner;
 import com.svyter.spring.swimingbysvyter.exception.NotFoundDataException;
 import com.svyter.spring.swimingbysvyter.repo.CategoriesRepo;
 import com.svyter.spring.swimingbysvyter.repo.CustomersRepo;
-import com.svyter.spring.swimingbysvyter.entity.Customers;
-import com.svyter.spring.swimingbysvyter.dto.CustomersGetDTO;
 import com.svyter.spring.swimingbysvyter.repo.QuestionerRepo;
 import com.svyter.spring.swimingbysvyter.security.JwtUtils;
-import com.svyter.spring.swimingbysvyter.security.JwtUtilsImpl;
 import com.svyter.spring.swimingbysvyter.service.CustomersService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
@@ -111,7 +109,7 @@ public class CustomersServiceImpl implements CustomersService {
     public CustomersGetDTO getCustomer(String token) {
         long id = jwtUtils.extractUserId(token);
         return CustomersGetDTO.convertCustomersToModel(customersRepo.findById(id).orElseThrow(() -> new NotFoundDataException(
-               messageSource.getMessage("error.customer.notfound", new Object[]{"id " + id}, Locale.getDefault())
+                messageSource.getMessage("error.customer.notfound", new Object[]{"id " + id}, Locale.getDefault())
         )));
     }
 }

@@ -8,9 +8,14 @@ import java.util.List;
 
 public interface CustomersService {
     Customers createCustomer(CustomersRegDTO customersRegDTO);
+
     void delCustomers(Long idForDel);
-    void editLogin(String token,String login);
-    void editPass(String token,String pass);
+
+    void editLogin(String token, String login);
+
+    void editPass(String token, String pass);
+
     List<CustomersGetDTO> getCustomers();
+
     CustomersGetDTO getCustomer(String token);
 }

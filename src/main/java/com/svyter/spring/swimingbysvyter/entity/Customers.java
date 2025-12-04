@@ -1,10 +1,9 @@
 package com.svyter.spring.swimingbysvyter.entity;
 
-import jakarta.persistence.*;
-
 import com.svyter.spring.swimingbysvyter.dto.InventoryRegDTO;
 import com.svyter.spring.swimingbysvyter.dto.QuestionerDTO;
 import com.svyter.spring.swimingbysvyter.dto.UserListTrainingsGetDTO;
+import jakarta.persistence.*;
 import lombok.Data;
 
 import java.util.ArrayList;
@@ -29,7 +28,7 @@ public class Customers {
     private Categories category;
 
     @OneToMany(mappedBy = "customers")
-    private List <UserTrainings> userTrainings;
+    private List<UserTrainings> userTrainings;
 
     @OneToOne
     @JoinColumn(name = "questioner_id")
@@ -42,7 +41,7 @@ public class Customers {
             joinColumns = @JoinColumn(name = "customers_id"),
             inverseJoinColumns = @JoinColumn(name = "inventory_id")
     )
-    private List <Inventory> inventories;
+    private List<Inventory> inventories;
 
     public Customers(String name, String pass, String email) {
         this.name = name;

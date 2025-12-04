@@ -2,7 +2,6 @@ package com.svyter.spring.swimingbysvyter.dto;
 
 import com.svyter.spring.swimingbysvyter.entity.Questioner;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
@@ -38,13 +37,13 @@ public class QuestionerEditDTO {
         this.countTrainOneWeek = countTrainOneWeek;
     }
 
-    public  static QuestionerEditDTO questionerConvertor(Questioner questioner){
+    public static QuestionerEditDTO questionerConvertor(Questioner questioner) {
         if (questioner == null) return null;
 
-        QuestionerEditDTO questionerDTO = new QuestionerEditDTO(questioner.getLengthPool(),questioner.getGender(),
-                questioner.getAge(),questioner.getId(),
-                questioner.getTimeTrain(),questioner.getCountWeek(),
-                questioner.getCountTrainOneWeek() );
+        QuestionerEditDTO questionerDTO = new QuestionerEditDTO(questioner.getLengthPool(), questioner.getGender(),
+                questioner.getAge(), questioner.getId(),
+                questioner.getTimeTrain(), questioner.getCountWeek(),
+                questioner.getCountTrainOneWeek());
         return questionerDTO;
     }
 

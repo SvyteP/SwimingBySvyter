@@ -5,6 +5,7 @@ import com.svyter.spring.swimingbysvyter.entity.Customers;
 import lombok.Data;
 
 import java.util.List;
+
 @Data
 public class CustomersGetDTO implements DTO {
     private String login;
@@ -19,11 +20,10 @@ public class CustomersGetDTO implements DTO {
         this.questioner = questioner;
     }
 
-    public static CustomersGetDTO convertCustomersToModel(Customers customers)
-    {
+    public static CustomersGetDTO convertCustomersToModel(Customers customers) {
         if (customers == null) return null;
         return new CustomersGetDTO(customers.getName(), customers.getEmail(),
-                                        customers.getInventories().stream().map(InventoryDto::convertToModel).toList(),
-                                        QuestionerDTO.questionerConvertor(customers.getQuestioner()));
+                customers.getInventories().stream().map(InventoryDto::convertToModel).toList(),
+                QuestionerDTO.questionerConvertor(customers.getQuestioner()));
     }
 }

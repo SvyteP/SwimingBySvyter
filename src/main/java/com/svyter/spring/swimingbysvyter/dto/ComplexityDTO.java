@@ -16,8 +16,9 @@ public class ComplexityDTO implements DTO {
         this.name = name;
         this.id = id;
     }
-    public static ComplexityDTO convertToModel(Complexity complexity){
+
+    public static ComplexityDTO convertToModel(Complexity complexity) {
         if (complexity == null) return null;
-        return new ComplexityDTO(complexity.getName(),complexity.getId());
+        return new ComplexityDTO(complexity.getName(), complexity.getId());
     }
 }

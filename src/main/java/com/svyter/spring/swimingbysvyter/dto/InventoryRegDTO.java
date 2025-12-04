@@ -15,8 +15,7 @@ public class InventoryRegDTO implements DTO {
         this.name = name;
     }
 
-    public static InventoryRegDTO convertToModel(Inventory inventory)
-    {
+    public static InventoryRegDTO convertToModel(Inventory inventory) {
         return new InventoryRegDTO(inventory.getName());
     }
 

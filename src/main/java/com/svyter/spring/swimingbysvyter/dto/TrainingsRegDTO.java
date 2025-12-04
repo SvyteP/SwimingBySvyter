@@ -1,11 +1,9 @@
 package com.svyter.spring.swimingbysvyter.dto;
 
-import com.svyter.spring.swimingbysvyter.entity.Inventory;
 import com.svyter.spring.swimingbysvyter.entity.Trainings;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
-import java.util.List;
 @Data
 public class TrainingsRegDTO {
     @NotBlank
@@ -36,11 +34,10 @@ public class TrainingsRegDTO {
         this.complexity = complexity;
     }
 
-    public static TrainingsRegDTO convertToModel(Trainings trainings)
-    {
-        TrainingsRegDTO trainingsRegDTO = new TrainingsRegDTO(trainings.getName(),trainings.getWarmUp(),
+    public static TrainingsRegDTO convertToModel(Trainings trainings) {
+        TrainingsRegDTO trainingsRegDTO = new TrainingsRegDTO(trainings.getName(), trainings.getWarmUp(),
                 trainings.getMainTraining(), trainings.getHitch()
-                ,InventoriesDTO.convertToModel(trainings.getInventories()),
+                , InventoriesDTO.convertToModel(trainings.getInventories()),
                 ComplexityDTO.convertToModel(trainings.getComplexity()));
         return trainingsRegDTO;
     }
