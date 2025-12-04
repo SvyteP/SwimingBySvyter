@@ -16,7 +16,7 @@ public class Categories {
     private Long id;
     @Column(name = "name")
     private String name;
-    @OneToMany (cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "category")
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "category")
     private List<Customers> customers;
 
     @Override

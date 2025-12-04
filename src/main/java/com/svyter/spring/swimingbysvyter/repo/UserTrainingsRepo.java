@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface UserTrainingsRepo extends CrudRepository<UserTrainings,Long> {
+public interface UserTrainingsRepo extends CrudRepository<UserTrainings, Long> {
     List<UserTrainings> findAllByCustomers(Customers customers);
 
     List<UserTrainings> findAllByCustomersAndCompleted(Customers customers, boolean completed);

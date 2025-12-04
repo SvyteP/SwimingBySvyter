@@ -1,13 +1,13 @@
 package com.svyter.spring.swimingbysvyter.serviceImpl;
 
+import com.svyter.spring.swimingbysvyter.dto.InventoryRegDTO;
 import com.svyter.spring.swimingbysvyter.dto.InventoryWithStockDTO;
 import com.svyter.spring.swimingbysvyter.dto.base.ResponseDTO;
+import com.svyter.spring.swimingbysvyter.entity.Customers;
+import com.svyter.spring.swimingbysvyter.entity.Inventory;
 import com.svyter.spring.swimingbysvyter.exception.NotFoundDataException;
 import com.svyter.spring.swimingbysvyter.repo.CustomersRepo;
 import com.svyter.spring.swimingbysvyter.repo.InventoryRepo;
-import com.svyter.spring.swimingbysvyter.entity.Customers;
-import com.svyter.spring.swimingbysvyter.entity.Inventory;
-import com.svyter.spring.swimingbysvyter.dto.InventoryRegDTO;
 import com.svyter.spring.swimingbysvyter.security.JwtUtils;
 import com.svyter.spring.swimingbysvyter.service.InventoryService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,27 +50,27 @@ public class InventoryServiceImpl implements InventoryService {
     @Override
     public ResponseDTO<List<InventoryWithStockDTO>> getInventoriesWithToken(String token) {
         Long id = jwtUtils.extractUserId(token);
-        Customers customer = customersRepo.findById(id).orElseThrow( () -> new NotFoundDataException(
+        Customers customer = customersRepo.findById(id).orElseThrow(() -> new NotFoundDataException(
                 messageSource.getMessage("error.customer.not.found", new Object[]{"id " + id}, Locale.getDefault())
         ));
-        return new  ResponseDTO<>(inventoryRepo.findAll().stream().map(i -> InventoryWithStockDTO.convertToModel(i,customer.getInventories().contains(i))).toList());
+        return new ResponseDTO<>(inventoryRepo.findAll().stream().map(i -> InventoryWithStockDTO.convertToModel(i, customer.getInventories().contains(i))).toList());
     }
 
     @Override
     public ResponseDTO<List<InventoryWithStockDTO>> getInventories() {
-        return new  ResponseDTO<>(inventoryRepo.findAll().stream().map(i -> InventoryWithStockDTO.convertToModel(i,false)).toList());
+        return new ResponseDTO<>(inventoryRepo.findAll().stream().map(i -> InventoryWithStockDTO.convertToModel(i, false)).toList());
     }
 
     @Override
     public ResponseDTO<InventoryWithStockDTO> getInventory(String token, Long idInv) {
         Long id = jwtUtils.extractUserId(token);
-        Customers customer = customersRepo.findById(id).orElseThrow( () -> new NotFoundDataException(
+        Customers customer = customersRepo.findById(id).orElseThrow(() -> new NotFoundDataException(
                 messageSource.getMessage("error.customer.not.found", new Object[]{"id " + id}, Locale.getDefault())
         ));
         Inventory inventory = inventoryRepo.findById(idInv).orElseThrow(() -> new NotFoundDataException(
                 String.format(messageSource.getMessage("error.inventory.notfound", null, Locale.getDefault()), "id " + id)
         ));
-        return new  ResponseDTO<>(InventoryWithStockDTO.convertToModel(inventory,customer.getInventories().contains(inventory)));
+        return new ResponseDTO<>(InventoryWithStockDTO.convertToModel(inventory, customer.getInventories().contains(inventory)));
     }
 
     @Override

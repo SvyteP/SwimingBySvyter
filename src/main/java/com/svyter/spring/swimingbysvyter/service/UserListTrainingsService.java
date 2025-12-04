@@ -4,7 +4,6 @@ import com.svyter.spring.swimingbysvyter.dto.TrainingsDTO;
 import com.svyter.spring.swimingbysvyter.dto.UserListTrainingsGetDTO;
 import com.svyter.spring.swimingbysvyter.dto.base.ResponseDTO;
 
-
 import java.util.List;
 
 public interface UserListTrainingsService {

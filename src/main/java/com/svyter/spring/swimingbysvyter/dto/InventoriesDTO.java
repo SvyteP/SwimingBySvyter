@@ -18,8 +18,7 @@ public class InventoriesDTO implements DTO {
         this.inventoriesId = inventoriesId;
     }
 
-    public static InventoriesDTO convertToModel(List<Inventory> inventories)
-    {
+    public static InventoriesDTO convertToModel(List<Inventory> inventories) {
         ArrayList<Long> inventoriesId = new ArrayList<>();
         inventories.forEach(inventory -> inventoriesId.add(inventory.getId()));
         return new InventoriesDTO(inventoriesId);

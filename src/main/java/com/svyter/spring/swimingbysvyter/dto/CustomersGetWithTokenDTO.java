@@ -2,7 +2,6 @@ package com.svyter.spring.swimingbysvyter.dto;
 
 import com.svyter.spring.swimingbysvyter.dto.base.DTO;
 import com.svyter.spring.swimingbysvyter.entity.Customers;
-import com.svyter.spring.swimingbysvyter.entity.Inventory;
 import lombok.Data;
 
 import java.util.List;
@@ -25,8 +24,8 @@ public class CustomersGetWithTokenDTO implements DTO {
 
     public static CustomersGetWithTokenDTO convertCustomersToModel(Customers customers, String token) {
         if (customers == null || token == null) return null;
-        return new CustomersGetWithTokenDTO (customers.getName(), customers.getEmail(),
+        return new CustomersGetWithTokenDTO(customers.getName(), customers.getEmail(),
                 customers.getInventories().stream().map(InventoryDto::convertToModel).toList(),
-                QuestionerDTO.questionerConvertor(customers.getQuestioner()),token);
+                QuestionerDTO.questionerConvertor(customers.getQuestioner()), token);
     }
 }

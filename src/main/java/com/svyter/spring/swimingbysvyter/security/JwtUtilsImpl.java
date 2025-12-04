@@ -13,7 +13,7 @@ import java.util.Date;
 import java.util.function.Function;
 
 @Component
-public class JwtUtilsImpl implements JwtUtils{
+public class JwtUtilsImpl implements JwtUtils {
     private final String SECRET = "qwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiop";
     private final int EXPIRATION_TIME = 60 * 60 * 100000; // 360000000 мс. = 1ч
 
@@ -42,16 +42,17 @@ public class JwtUtilsImpl implements JwtUtils{
     public Date extractIssuedAt(String token) {
         return extractClaim(token, Claims::getIssuedAt);
     }
+
     public Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
     }
 
-    public <T> T extractClaim(String token, Function<Claims,T> funClaims) {
+    public <T> T extractClaim(String token, Function<Claims, T> funClaims) {
         Claims claims = extractAllClaims(token);
         return funClaims.apply(claims);
     }
 
-    private Claims extractAllClaims(String token){
+    private Claims extractAllClaims(String token) {
         JwtParser parser = Jwts.parser().verifyWith(getSigningKey()).build();
         return parser.parseSignedClaims(token.replace("Bearer ", "")).getPayload();
     }

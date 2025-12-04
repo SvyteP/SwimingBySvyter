@@ -1,7 +1,6 @@
 package com.svyter.spring.swimingbysvyter.entity;
 
 import jakarta.persistence.*;
-
 import lombok.Data;
 
 @Data
@@ -34,7 +33,7 @@ public class UserTrainings {
     public UserTrainings(Trainings trainings, Customers customers, /*Result result,*/ boolean likeTrain, boolean completed) {
         this.trainings = trainings;
         this.customers = customers;
-/*        this.result = result;*/
+        /*        this.result = result;*/
         this.likeTrain = likeTrain;
         this.completed = completed;
     }

@@ -1,10 +1,8 @@
 package com.svyter.spring.swimingbysvyter.entity;
 
-import jakarta.persistence.*;
-
 import com.svyter.spring.swimingbysvyter.dto.CustomersGetDTO;
+import jakarta.persistence.*;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 import java.util.List;
 

@@ -1,20 +1,23 @@
 package com.svyter.spring.swimingbysvyter.serviceImpl;
 
+import com.svyter.spring.swimingbysvyter.dto.TrainingsDTO;
+import com.svyter.spring.swimingbysvyter.dto.UserListTrainingsGetDTO;
 import com.svyter.spring.swimingbysvyter.dto.base.ResponseDTO;
+import com.svyter.spring.swimingbysvyter.entity.*;
 import com.svyter.spring.swimingbysvyter.exception.NotFoundDataException;
 import com.svyter.spring.swimingbysvyter.repo.CustomersRepo;
 import com.svyter.spring.swimingbysvyter.repo.TrainingsRepo;
 import com.svyter.spring.swimingbysvyter.repo.UserTrainingsRepo;
-import com.svyter.spring.swimingbysvyter.entity.*;
-import com.svyter.spring.swimingbysvyter.dto.TrainingsDTO;
-import com.svyter.spring.swimingbysvyter.dto.UserListTrainingsGetDTO;
 import com.svyter.spring.swimingbysvyter.security.JwtUtils;
 import com.svyter.spring.swimingbysvyter.service.UserListTrainingsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -68,17 +71,17 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
             List<UserTrainings> userTrainings = new ArrayList<>();
             while (allCountTrain > 0) {
                 for (Trainings train : trainings) {
-                        UserTrainings userTraining = new UserTrainings(train, customers, false, false);
-                        userTrainings.add(userTraining);
-                        train.getUserTrainings().add(userTraining);
-                        customers.getUserTrainings().add(userTraining);
+                    UserTrainings userTraining = new UserTrainings(train, customers, false, false);
+                    userTrainings.add(userTraining);
+                    train.getUserTrainings().add(userTraining);
+                    customers.getUserTrainings().add(userTraining);
 
-                        trainingsRepo.save(train);
-                        customersRepo.save(customers);
-                        userListTrainingsRepo.save(userTraining);
+                    trainingsRepo.save(train);
+                    customersRepo.save(customers);
+                    userListTrainingsRepo.save(userTraining);
 
-                        allCountTrain--;
-                        if (allCountTrain == 0) break;
+                    allCountTrain--;
+                    if (allCountTrain == 0) break;
                 }
             }
 

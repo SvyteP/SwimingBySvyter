@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 import java.util.Locale;
 
 @Component
-public class AuthUtilsImpl implements AuthUtils{
+public class AuthUtilsImpl implements AuthUtils {
     private final AuthenticationManager authenticationManager;
     private final CustomersRepo customersRepo;
     private final MessageSource messageSource;
@@ -28,6 +28,7 @@ public class AuthUtilsImpl implements AuthUtils{
         this.messageSource = messageSource;
         this.jwtUtils = jwtUtils;
     }
+
     @Override
     public ResponseDTO<CustomersGetWithTokenDTO> authenticationUser(String login, String password) {
         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(login, password));

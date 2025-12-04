@@ -1,10 +1,9 @@
 package com.svyter.spring.swimingbysvyter.entity;
 
-import jakarta.persistence.*;
-
 import com.svyter.spring.swimingbysvyter.dto.ComplexityDTO;
 import com.svyter.spring.swimingbysvyter.dto.InventoryRegDTO;
 import com.svyter.spring.swimingbysvyter.dto.UserListTrainingsGetDTO;
+import jakarta.persistence.*;
 import lombok.Data;
 
 import java.util.Collections;
@@ -39,7 +38,7 @@ public class Trainings {
     )
     private List<Inventory> inventories;
 
-    @OneToMany (fetch = FetchType.EAGER, mappedBy = "trainings")
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "trainings")
     private List<UserTrainings> userTrainings;
 
     public Trainings() {
@@ -63,7 +62,7 @@ public class Trainings {
                 ", warmUp='" + warmUp + '\'' +
                 ", mainTraining='" + mainTraining + '\'' +
                 ", hitch='" + hitch + '\'' +
-                ", inventoryList=" + inventories.stream().map(InventoryRegDTO::convertToModel).toList()+
+                ", inventoryList=" + inventories.stream().map(InventoryRegDTO::convertToModel).toList() +
                 ", UserListTrainings=" + userTrainings.stream().map(UserListTrainingsGetDTO::convertToModel).toList() +
                 ", complexity=" + ComplexityDTO.convertToModel(complexity) +
                 '}';

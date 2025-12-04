@@ -3,6 +3,7 @@ package com.svyter.spring.swimingbysvyter.dto.base;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+
 @Data
 public class ErrorResponseDTO implements DTO {
     private String message;
