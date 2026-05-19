@@ -22,7 +22,8 @@ public class UserListTrainingsController {
     @PostMapping
     public ResponseEntity<?> generateTrainings(@RequestHeader(value = "Authorization") String token,
                                             @RequestParam boolean isRelevation) {
-        return ResponseEntity.ok().body(userListTrainingsService.createUserTraining(token, isRelevation));
+        userListTrainingsService.createUserTraining(token, isRelevation);
+        return ResponseEntity.ok().body(HttpStatus.ACCEPTED);
     }
 
     // Вывод всех тренировок 1-го пользователя

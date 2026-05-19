@@ -1,16 +1,21 @@
 package com.svyter.spring.swimingbysvyter.serviceImpl;
 
+import com.svyter.spring.swimingbysvyter.dto.ComplexityDTO;
 import com.svyter.spring.swimingbysvyter.dto.TrainingsDTO;
 import com.svyter.spring.swimingbysvyter.dto.UserListTrainingsGetDTO;
 import com.svyter.spring.swimingbysvyter.dto.base.ResponseDTO;
+import com.svyter.spring.swimingbysvyter.dto.kafka.QuestionerKafkaDTO;
+import com.svyter.spring.swimingbysvyter.dto.kafka.TrainingsKafkaSenderDTO;
 import com.svyter.spring.swimingbysvyter.entity.*;
 import com.svyter.spring.swimingbysvyter.exception.NotFoundDataException;
+import com.svyter.spring.swimingbysvyter.kafka.consumers.MsgSender;
 import com.svyter.spring.swimingbysvyter.repo.CustomersRepo;
 import com.svyter.spring.swimingbysvyter.repo.TrainingsRepo;
 import com.svyter.spring.swimingbysvyter.repo.UserTrainingsRepo;
 import com.svyter.spring.swimingbysvyter.security.JwtUtils;
 import com.svyter.spring.swimingbysvyter.service.UserListTrainingsService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
@@ -29,24 +34,51 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
     private final MessageSource messageSource;
     private final JwtUtils jwtUtils;
     private final UserTrainingsRepo userTrainingsRepo;
+    private MsgSender<TrainingsKafkaSenderDTO> msgSender;
+
+    @Value("${trainings.request.topic}")
+    private String sendTopicName;
 
     @Autowired
-    public UserTrainingServiceImpl(UserTrainingsRepo userListTrainingsRepo, CustomersRepo customersRepo, TrainingsRepo trainingsRepo, MessageSource messageSource, JwtUtils jwtUtils, UserTrainingsRepo userTrainingsRepo) {
+    public UserTrainingServiceImpl(UserTrainingsRepo userListTrainingsRepo, CustomersRepo customersRepo, TrainingsRepo trainingsRepo,
+                                   MessageSource messageSource, JwtUtils jwtUtils, UserTrainingsRepo userTrainingsRepo,
+                                   MsgSender<TrainingsKafkaSenderDTO> msgSender) {
         this.userListTrainingsRepo = userListTrainingsRepo;
         this.customersRepo = customersRepo;
         this.trainingsRepo = trainingsRepo;
         this.messageSource = messageSource;
         this.jwtUtils = jwtUtils;
         this.userTrainingsRepo = userTrainingsRepo;
+        this.msgSender = msgSender;
     }
 
     @Override
-    public ResponseDTO<List<UserListTrainingsGetDTO>> createUserTraining(String token, Boolean isRelevation) {
+    public void createUserTraining(String token, Boolean isRelevation) {
         Long id = jwtUtils.extractUserId(token);
         Customers customers = customersRepo.findById(id).orElseThrow(
                 () -> new NotFoundDataException(String.format(messageSource.getMessage("error.customer.notfound", null, Locale.getDefault()), "id " + id))
         );
+        Questioner questioner = customers.getQuestioner();
+        List<TrainingsDTO> previousWorkouts = userListTrainingsRepo.findAllByCustomers(customers).stream().map(UserTrainings::getTrainings)
+                .map(TrainingsDTO::convertToModel)
+                .collect(Collectors.toCollection(ArrayList::new));
 
+        msgSender.send(sendTopicName,
+                new TrainingsKafkaSenderDTO(
+                        customers.getId(),
+                        new QuestionerKafkaDTO(
+                                questioner.getLengthPool(),
+                                questioner.getGender(),
+                                questioner.getAge(),
+                                ComplexityDTO.convertToModel(questioner.getComplexity()),
+                                questioner.getTimeTrain(),
+                                questioner.getCountTrainOneWeek() * questioner.getCountWeek(),
+                                previousWorkouts
+                        )
+                )
+                );
+        return;
+/*
         if (isRelevation) {
             if (checkRelevanceTraining(customers.getUserTrainings(), customers)) {
                 removeNoCompletedTrainings(customers.getUserTrainings());
@@ -88,8 +120,8 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
 
             return new ResponseDTO<>(userTrainings.stream().map(UserListTrainingsGetDTO::convertToModel)
                     .collect(Collectors.toCollection(ArrayList::new)));
-        }
-        return getIsCompletedUserTrainings(token, false);
+        }*/
+        /* return getIsCompletedUserTrainings(token, false);*/
     }
 
     private boolean checkRelevanceTraining(List<UserTrainings> userTrainings, Customers customer) {
