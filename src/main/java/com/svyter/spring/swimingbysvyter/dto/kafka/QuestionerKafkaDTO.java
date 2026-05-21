@@ -1,7 +1,6 @@
 package com.svyter.spring.swimingbysvyter.dto.kafka;
 
 import com.svyter.spring.swimingbysvyter.dto.ComplexityDTO;
-import com.svyter.spring.swimingbysvyter.dto.InventoriesDTO;
 import com.svyter.spring.swimingbysvyter.dto.InventoryDto;
 import com.svyter.spring.swimingbysvyter.dto.TrainingsDTO;
 

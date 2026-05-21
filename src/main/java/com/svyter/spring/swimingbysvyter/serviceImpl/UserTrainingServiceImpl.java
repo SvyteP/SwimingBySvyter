@@ -1,6 +1,7 @@
 package com.svyter.spring.swimingbysvyter.serviceImpl;
 
 import com.svyter.spring.swimingbysvyter.dto.ComplexityDTO;
+import com.svyter.spring.swimingbysvyter.dto.InventoryDto;
 import com.svyter.spring.swimingbysvyter.dto.TrainingsDTO;
 import com.svyter.spring.swimingbysvyter.dto.UserListTrainingsGetDTO;
 import com.svyter.spring.swimingbysvyter.dto.base.ResponseDTO;
@@ -8,8 +9,10 @@ import com.svyter.spring.swimingbysvyter.dto.kafka.QuestionerKafkaDTO;
 import com.svyter.spring.swimingbysvyter.dto.kafka.TrainingsKafkaSenderDTO;
 import com.svyter.spring.swimingbysvyter.entity.*;
 import com.svyter.spring.swimingbysvyter.exception.NotFoundDataException;
+import com.svyter.spring.swimingbysvyter.helpers.GenerationRequestStatuses;
 import com.svyter.spring.swimingbysvyter.kafka.consumers.MsgSender;
 import com.svyter.spring.swimingbysvyter.repo.CustomersRepo;
+import com.svyter.spring.swimingbysvyter.repo.GenerationRequestRepo;
 import com.svyter.spring.swimingbysvyter.repo.TrainingsRepo;
 import com.svyter.spring.swimingbysvyter.repo.UserTrainingsRepo;
 import com.svyter.spring.swimingbysvyter.security.JwtUtils;
@@ -34,14 +37,15 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
     private final MessageSource messageSource;
     private final JwtUtils jwtUtils;
     private final UserTrainingsRepo userTrainingsRepo;
-    private MsgSender<TrainingsKafkaSenderDTO> msgSender;
+    private final GenerationRequestRepo  generationRequestRepo;
+    private final MsgSender<TrainingsKafkaSenderDTO> msgSender;
 
     @Value("${trainings.request.topic}")
     private String sendTopicName;
 
     @Autowired
     public UserTrainingServiceImpl(UserTrainingsRepo userListTrainingsRepo, CustomersRepo customersRepo, TrainingsRepo trainingsRepo,
-                                   MessageSource messageSource, JwtUtils jwtUtils, UserTrainingsRepo userTrainingsRepo,
+                                   MessageSource messageSource, JwtUtils jwtUtils, UserTrainingsRepo userTrainingsRepo, GenerationRequestRepo generationRequestRepo,
                                    MsgSender<TrainingsKafkaSenderDTO> msgSender) {
         this.userListTrainingsRepo = userListTrainingsRepo;
         this.customersRepo = customersRepo;
@@ -49,6 +53,7 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
         this.messageSource = messageSource;
         this.jwtUtils = jwtUtils;
         this.userTrainingsRepo = userTrainingsRepo;
+        this.generationRequestRepo = generationRequestRepo;
         this.msgSender = msgSender;
     }
 
@@ -63,8 +68,12 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
                 .map(TrainingsDTO::convertToModel)
                 .collect(Collectors.toCollection(ArrayList::new));
 
+        GenerationRequest request = new GenerationRequest(GenerationRequestStatuses.CREATED.getName(),customers);
+        generationRequestRepo.save(request);
+
         msgSender.send(sendTopicName,
                 new TrainingsKafkaSenderDTO(
+                        request.getId(),
                         customers.getId(),
                         new QuestionerKafkaDTO(
                                 questioner.getLengthPool(),
@@ -73,11 +82,13 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
                                 ComplexityDTO.convertToModel(questioner.getComplexity()),
                                 questioner.getTimeTrain(),
                                 questioner.getCountTrainOneWeek() * questioner.getCountWeek(),
+                                customers.getInventories().stream().map(InventoryDto::convertToModel).collect(Collectors.toList()),
                                 previousWorkouts
                         )
                 )
                 );
-        return;
+
+
 /*
         if (isRelevation) {
             if (checkRelevanceTraining(customers.getUserTrainings(), customers)) {

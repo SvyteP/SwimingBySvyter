@@ -34,6 +34,8 @@ public class Customers {
     @JoinColumn(name = "questioner_id")
     private Questioner questioner;
 
+    @OneToMany(mappedBy = "customers")
+    private List<GenerationRequest> generationRequest;
 
     @ManyToMany(cascade = CascadeType.ALL)
     @JoinTable(

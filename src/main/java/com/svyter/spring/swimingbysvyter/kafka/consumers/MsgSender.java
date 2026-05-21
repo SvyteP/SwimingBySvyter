@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 @AllArgsConstructor
 public class MsgSender<T> {
     private final KafkaTemplate<String, T> kafkaTemplate;
-
+    //TODO ДОБАВИТЬ ВОЗВРАТ РЕЗУЛЬТАТА
     public void send(String topic, T msg) {
         kafkaTemplate.send(topic, msg);
     }
