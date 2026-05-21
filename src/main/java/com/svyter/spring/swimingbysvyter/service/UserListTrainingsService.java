@@ -3,11 +3,12 @@ package com.svyter.spring.swimingbysvyter.service;
 import com.svyter.spring.swimingbysvyter.dto.TrainingsDTO;
 import com.svyter.spring.swimingbysvyter.dto.UserListTrainingsGetDTO;
 import com.svyter.spring.swimingbysvyter.dto.base.ResponseDTO;
+import com.svyter.spring.swimingbysvyter.dto.kafka.ResponseKafkaDTO;
 
 import java.util.List;
 
 public interface UserListTrainingsService {
-    void createUserTraining(String token, Boolean isRelevation);
+    ResponseKafkaDTO<List<UserListTrainingsGetDTO>> createUserTraining(String token, Boolean isRelevation);
 
     ResponseDTO<UserListTrainingsGetDTO> getOneUserTraining(Long userTrainingId);
 

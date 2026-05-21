@@ -13,4 +13,6 @@ public class ResponseDTO<T> implements DTO {
         this.data = data;
         this.dateTime = LocalDateTime.now();
     }
+    public ResponseDTO() {
+    }
 }

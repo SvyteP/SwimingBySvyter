@@ -3,7 +3,7 @@ package com.svyter.spring.swimingbysvyter.helpers;
 import lombok.Getter;
 
 @Getter
-public enum GenerationRequestStatuses {
+public enum RequestStatuses {
     CREATED("CREATED"),
     ACCEPTED("ACCEPTED"),
     SUCCESSED("SUCCESSED"),
@@ -12,7 +12,7 @@ public enum GenerationRequestStatuses {
 
     private final String name;
 
-    GenerationRequestStatuses(String name) {
+    RequestStatuses(String name) {
         this.name = name;
     }
 }

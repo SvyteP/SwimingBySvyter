@@ -6,10 +6,11 @@ import com.svyter.spring.swimingbysvyter.dto.TrainingsDTO;
 import com.svyter.spring.swimingbysvyter.dto.UserListTrainingsGetDTO;
 import com.svyter.spring.swimingbysvyter.dto.base.ResponseDTO;
 import com.svyter.spring.swimingbysvyter.dto.kafka.QuestionerKafkaDTO;
+import com.svyter.spring.swimingbysvyter.dto.kafka.ResponseKafkaDTO;
 import com.svyter.spring.swimingbysvyter.dto.kafka.TrainingsKafkaSenderDTO;
 import com.svyter.spring.swimingbysvyter.entity.*;
 import com.svyter.spring.swimingbysvyter.exception.NotFoundDataException;
-import com.svyter.spring.swimingbysvyter.helpers.GenerationRequestStatuses;
+import com.svyter.spring.swimingbysvyter.helpers.RequestStatuses;
 import com.svyter.spring.swimingbysvyter.kafka.consumers.MsgSender;
 import com.svyter.spring.swimingbysvyter.repo.CustomersRepo;
 import com.svyter.spring.swimingbysvyter.repo.GenerationRequestRepo;
@@ -37,7 +38,7 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
     private final MessageSource messageSource;
     private final JwtUtils jwtUtils;
     private final UserTrainingsRepo userTrainingsRepo;
-    private final GenerationRequestRepo  generationRequestRepo;
+    private final GenerationRequestRepo generationRequestRepo;
     private final MsgSender<TrainingsKafkaSenderDTO> msgSender;
 
     @Value("${trainings.request.topic}")
@@ -58,7 +59,7 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
     }
 
     @Override
-    public void createUserTraining(String token, Boolean isRelevation) {
+    public ResponseKafkaDTO<List<UserListTrainingsGetDTO>> createUserTraining(String token, Boolean isRelevation) {
         Long id = jwtUtils.extractUserId(token);
         Customers customers = customersRepo.findById(id).orElseThrow(
                 () -> new NotFoundDataException(String.format(messageSource.getMessage("error.customer.notfound", null, Locale.getDefault()), "id " + id))
@@ -68,10 +69,16 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
                 .map(TrainingsDTO::convertToModel)
                 .collect(Collectors.toCollection(ArrayList::new));
 
-        GenerationRequest request = new GenerationRequest(GenerationRequestStatuses.CREATED.getName(),customers);
+        GenerationRequest request = generationRequestRepo.findByCustomers(customers).orElseGet(() ->
+                new GenerationRequest(RequestStatuses.CREATED.getName(), customers));
+
+        if (request.getState().equals(RequestStatuses.SUCCESSED.getName())) {
+            return new ResponseKafkaDTO<>(getIsCompletedUserTrainings(token, false).getData(), request.getState());
+        }
         generationRequestRepo.save(request);
 
-        msgSender.send(sendTopicName,
+
+        request.setState(msgSender.send(sendTopicName,
                 new TrainingsKafkaSenderDTO(
                         request.getId(),
                         customers.getId(),
@@ -86,8 +93,10 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
                                 previousWorkouts
                         )
                 )
-                );
+        ).getName());
+        generationRequestRepo.save(request);
 
+        return new ResponseKafkaDTO<>(new ArrayList<>(), request.getState());
 
 /*
         if (isRelevation) {

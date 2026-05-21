@@ -21,9 +21,8 @@ public class UserListTrainingsController {
     // Подбор тренировок
     @PostMapping
     public ResponseEntity<?> generateTrainings(@RequestHeader(value = "Authorization") String token,
-                                            @RequestParam boolean isRelevation) {
-        userListTrainingsService.createUserTraining(token, isRelevation);
-        return ResponseEntity.ok().body(HttpStatus.ACCEPTED);
+                                               @RequestParam boolean isRelevation) {
+        return ResponseEntity.ok().body(userListTrainingsService.createUserTraining(token, isRelevation));
     }
 
     // Вывод всех тренировок 1-го пользователя
@@ -59,14 +58,14 @@ public class UserListTrainingsController {
 
     @PutMapping("/like/{userTrainingId}")
     public ResponseEntity<?> isLikeTraining(@PathVariable Long userTrainingId,
-                                         @RequestParam boolean isLike) {
+                                            @RequestParam boolean isLike) {
         userListTrainingsService.isLikeTraining(userTrainingId, isLike);
         return ResponseEntity.ok().body(HttpStatus.OK);
     }
 
     @PutMapping("/complete/{userTrainingId}")
     public ResponseEntity<?> isCompliteTraining(@PathVariable Long userTrainingId,
-                                             @RequestParam boolean isCompl) {
+                                                @RequestParam boolean isCompl) {
         userListTrainingsService.isCompliteTraining(userTrainingId, isCompl);
         return ResponseEntity.ok().body(HttpStatus.OK);
     }
