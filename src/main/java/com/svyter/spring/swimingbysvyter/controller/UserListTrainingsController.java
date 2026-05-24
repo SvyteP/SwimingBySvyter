@@ -28,7 +28,7 @@ public class UserListTrainingsController {
     // Вывод всех тренировок 1-го пользователя
     @GetMapping("/all/user")
     public ResponseEntity<?> getAllForCustomers(@RequestHeader(value = "Authorization") String token) {
-        return ResponseEntity.ok().body(userListTrainingsService.getUserTrainings(token));
+        return ResponseEntity.ok().body(userListTrainingsService.getIsCompletedUserTrainings(token));
     }
 
     // Вывод всех выполненных/не выполненных тренировок

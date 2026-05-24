@@ -27,7 +27,7 @@ public class Customers {
     @JoinColumn(name = "categories_id")
     private Categories category;
 
-    @OneToMany(mappedBy = "customers")
+    @OneToMany(mappedBy = "customers", fetch = FetchType.EAGER)
     private List<UserTrainings> userTrainings;
 
     @OneToOne

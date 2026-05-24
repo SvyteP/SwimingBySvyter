@@ -6,80 +6,68 @@ import com.svyter.spring.swimingbysvyter.dto.TrainingsDTO;
 import com.svyter.spring.swimingbysvyter.dto.UserListTrainingsGetDTO;
 import com.svyter.spring.swimingbysvyter.dto.base.ResponseDTO;
 import com.svyter.spring.swimingbysvyter.dto.kafka.QuestionerKafkaDTO;
-import com.svyter.spring.swimingbysvyter.dto.kafka.ResponseKafkaDTO;
-import com.svyter.spring.swimingbysvyter.dto.kafka.TrainingsKafkaSenderDTO;
+import com.svyter.spring.swimingbysvyter.dto.kafka.ResponseForMobileKafkaDTO;
+import com.svyter.spring.swimingbysvyter.dto.kafka.TrainingsKafkaRequestDTO;
 import com.svyter.spring.swimingbysvyter.entity.*;
 import com.svyter.spring.swimingbysvyter.exception.NotFoundDataException;
 import com.svyter.spring.swimingbysvyter.helpers.RequestStatuses;
-import com.svyter.spring.swimingbysvyter.kafka.consumers.MsgSender;
+import com.svyter.spring.swimingbysvyter.helpers.UserTrainingsUtils;
+import com.svyter.spring.swimingbysvyter.kafka.producer.MsgSender;
 import com.svyter.spring.swimingbysvyter.repo.CustomersRepo;
 import com.svyter.spring.swimingbysvyter.repo.GenerationRequestRepo;
 import com.svyter.spring.swimingbysvyter.repo.TrainingsRepo;
 import com.svyter.spring.swimingbysvyter.repo.UserTrainingsRepo;
 import com.svyter.spring.swimingbysvyter.security.JwtUtils;
 import com.svyter.spring.swimingbysvyter.service.UserListTrainingsService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+import static com.svyter.spring.swimingbysvyter.helpers.RequestStatuses.*;
+import static com.svyter.spring.swimingbysvyter.helpers.UserTrainingsUtils.removeNoCompletedTrainings;
+
 @Service
+@RequiredArgsConstructor
 public class UserTrainingServiceImpl implements UserListTrainingsService {
-    private final UserTrainingsRepo userListTrainingsRepo;
+    private final UserTrainingsRepo userTrainingsRepo;
     private final CustomersRepo customersRepo;
     private final TrainingsRepo trainingsRepo;
     private final MessageSource messageSource;
     private final JwtUtils jwtUtils;
-    private final UserTrainingsRepo userTrainingsRepo;
     private final GenerationRequestRepo generationRequestRepo;
-    private final MsgSender<TrainingsKafkaSenderDTO> msgSender;
+    private final MsgSender<TrainingsKafkaRequestDTO> msgSender;
 
     @Value("${trainings.request.topic}")
     private String sendTopicName;
 
-    @Autowired
-    public UserTrainingServiceImpl(UserTrainingsRepo userListTrainingsRepo, CustomersRepo customersRepo, TrainingsRepo trainingsRepo,
-                                   MessageSource messageSource, JwtUtils jwtUtils, UserTrainingsRepo userTrainingsRepo, GenerationRequestRepo generationRequestRepo,
-                                   MsgSender<TrainingsKafkaSenderDTO> msgSender) {
-        this.userListTrainingsRepo = userListTrainingsRepo;
-        this.customersRepo = customersRepo;
-        this.trainingsRepo = trainingsRepo;
-        this.messageSource = messageSource;
-        this.jwtUtils = jwtUtils;
-        this.userTrainingsRepo = userTrainingsRepo;
-        this.generationRequestRepo = generationRequestRepo;
-        this.msgSender = msgSender;
-    }
-
     @Override
-    public ResponseKafkaDTO<List<UserListTrainingsGetDTO>> createUserTraining(String token, Boolean isRelevation) {
+    public ResponseForMobileKafkaDTO<List<UserListTrainingsGetDTO>> createUserTraining(String token, Boolean isRelevation) {
         Long id = jwtUtils.extractUserId(token);
         Customers customers = customersRepo.findById(id).orElseThrow(
                 () -> new NotFoundDataException(String.format(messageSource.getMessage("error.customer.notfound", null, Locale.getDefault()), "id " + id))
         );
         Questioner questioner = customers.getQuestioner();
-        List<TrainingsDTO> previousWorkouts = userListTrainingsRepo.findAllByCustomers(customers).stream().map(UserTrainings::getTrainings)
+        List<TrainingsDTO> previousWorkouts = userTrainingsRepo.findAllByCustomers(customers).stream().map(UserTrainings::getTrainings)
                 .map(TrainingsDTO::convertToModel)
                 .collect(Collectors.toCollection(ArrayList::new));
 
-        GenerationRequest request = generationRequestRepo.findByCustomers(customers).orElseGet(() ->
-                new GenerationRequest(RequestStatuses.CREATED.getName(), customers));
+        GenerationRequest request = generationRequestRepo.findByCustomers(customers).orElseGet(() -> {
+            GenerationRequest req = new GenerationRequest(CREATED, customers);
+            generationRequestRepo.save(req);
+            return req;
+        });
 
-        if (request.getState().equals(RequestStatuses.SUCCESSED.getName())) {
-            return new ResponseKafkaDTO<>(getIsCompletedUserTrainings(token, false).getData(), request.getState());
+        if (request.getState().equals(RequestStatuses.SUCCESSED) && !isRelevation) {
+            return new ResponseForMobileKafkaDTO<>(getIsCompletedUserTrainings(token, false).getData(), request.getState());
         }
-        generationRequestRepo.save(request);
-
 
         request.setState(msgSender.send(sendTopicName,
-                new TrainingsKafkaSenderDTO(
+                new TrainingsKafkaRequestDTO(
                         request.getId(),
                         customers.getId(),
                         new QuestionerKafkaDTO(
@@ -93,15 +81,25 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
                                 previousWorkouts
                         )
                 )
-        ).getName());
+        ));
         generationRequestRepo.save(request);
 
-        return new ResponseKafkaDTO<>(new ArrayList<>(), request.getState());
+        return new ResponseForMobileKafkaDTO<>(new ArrayList<>(), request.getState());
+    }
 
-/*
+    /**
+     * @deprecated Метод для подбора тренировок из БД, не используется при интеграции с генеративным сервисом
+     */
+    @Deprecated
+    public ResponseDTO<List<UserListTrainingsGetDTO>> oldCreateUserTraining(String token, Boolean isRelevation) {
+        Long id = jwtUtils.extractUserId(token);
+        Customers customers = customersRepo.findById(id).orElseThrow(
+                () -> new NotFoundDataException(String.format(messageSource.getMessage("error.customer.notfound", null, Locale.getDefault()), "id " + id))
+        );
+
         if (isRelevation) {
             if (checkRelevanceTraining(customers.getUserTrainings(), customers)) {
-                removeNoCompletedTrainings(customers.getUserTrainings());
+                removeNoCompletedTrainings(customers.getUserTrainings(), userTrainingsRepo);
             }
         }
 
@@ -123,15 +121,7 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
             List<UserTrainings> userTrainings = new ArrayList<>();
             while (allCountTrain > 0) {
                 for (Trainings train : trainings) {
-                    UserTrainings userTraining = new UserTrainings(train, customers, false, false);
-                    userTrainings.add(userTraining);
-                    train.getUserTrainings().add(userTraining);
-                    customers.getUserTrainings().add(userTraining);
-
-                    trainingsRepo.save(train);
-                    customersRepo.save(customers);
-                    userListTrainingsRepo.save(userTraining);
-
+                    userTrainings.add(UserTrainingsUtils.createUserTrainings(train, customers, userTrainingsRepo));
                     allCountTrain--;
                     if (allCountTrain == 0) break;
                 }
@@ -140,8 +130,8 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
 
             return new ResponseDTO<>(userTrainings.stream().map(UserListTrainingsGetDTO::convertToModel)
                     .collect(Collectors.toCollection(ArrayList::new)));
-        }*/
-        /* return getIsCompletedUserTrainings(token, false);*/
+        }
+        return getIsCompletedUserTrainings(token, false);
     }
 
     private boolean checkRelevanceTraining(List<UserTrainings> userTrainings, Customers customer) {
@@ -160,54 +150,52 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
                 });
     }
 
-    private void removeNoCompletedTrainings(List<UserTrainings> userTrainings) {
-        List<UserTrainings> toDelete = new ArrayList<>();
-
-        for (UserTrainings ut : userTrainings) {
-            if (!ut.isCompleted()) {
-                toDelete.add(ut);
-            }
-        }
-
-        for (UserTrainings ut : toDelete) {
-            ut.getTrainings().getUserTrainings().remove(ut);
-            ut.getCustomers().getUserTrainings().remove(ut);
-
-            customersRepo.save(ut.getCustomers());
-            trainingsRepo.save(ut.getTrainings());
-            userTrainingsRepo.delete(ut);
-        }
-
-        userTrainings.removeAll(toDelete);
-    }
 
     @Override
     public ResponseDTO<UserListTrainingsGetDTO> getOneUserTraining(Long userTrainingId) {
-        return new ResponseDTO<>(UserListTrainingsGetDTO.convertToModel(userListTrainingsRepo.findById(userTrainingId).orElseThrow(
+        return new ResponseDTO<>(UserListTrainingsGetDTO.convertToModel(userTrainingsRepo.findById(userTrainingId).orElseThrow(
                 () -> new NotFoundDataException(String.format(messageSource.getMessage("error.user.training.notfound ", null, Locale.getDefault()), "id " + userTrainingId))
         )));
     }
 
+    // TODO перенести логику в метод
     @Override
-    public ResponseDTO<List<UserListTrainingsGetDTO>> getUserTrainings(String token) {
+    public ResponseDTO<List<UserListTrainingsGetDTO>> getIsCompletedUserTrainings(String token) {
         Long id = jwtUtils.extractUserId(token);
         Customers customers = customersRepo.findById(id).orElseThrow(
                 () -> new NotFoundDataException(String.format(messageSource.getMessage("error.customer.notfound", null, Locale.getDefault()), "id " + id))
         );
-        return new ResponseDTO<>(userListTrainingsRepo.findAllByCustomers(customers).stream()
+        return new ResponseDTO<>(userTrainingsRepo.findAllByCustomers(customers).stream()
                 .map(UserListTrainingsGetDTO::convertToModel)
                 .collect(Collectors.toCollection(ArrayList::new)));
     }
 
+    /* Метод воззвращает список тренировок для пользователя
+     *  isCompleted - определяет выполненные/не выполненные
+     * */
     @Override
-    public ResponseDTO<List<UserListTrainingsGetDTO>> getIsCompletedUserTrainings(String token, Boolean isCompleted) {
+    public ResponseForMobileKafkaDTO<List<UserListTrainingsGetDTO>> getIsCompletedUserTrainings(String token, Boolean isCompleted) {
         Long id = jwtUtils.extractUserId(token);
         Customers customers = customersRepo.findById(id).orElseThrow(
                 () -> new NotFoundDataException(String.format(messageSource.getMessage("error.customer.notfound", null, Locale.getDefault()), "id " + id))
         );
-        return new ResponseDTO<>(userListTrainingsRepo.findAllByCustomersAndCompleted(customers, isCompleted).stream()
-                .map(UserListTrainingsGetDTO::convertToModel)
-                .collect(Collectors.toCollection(ArrayList::new)));
+
+        Optional<GenerationRequest> optGenRequest = generationRequestRepo.findByCustomers(customers);
+
+        if (optGenRequest.isEmpty()) {
+            return createUserTraining(token, isCompleted);
+        }
+        GenerationRequest generationRequest = optGenRequest.get();
+
+        return switch (generationRequest.getState()) {
+            case CREATED -> createUserTraining(token, isCompleted);
+            case ACCEPTED -> new ResponseForMobileKafkaDTO<>(new ArrayList<>(), ACCEPTED);
+            case SUCCESSED ->
+                    new ResponseForMobileKafkaDTO<>(userTrainingsRepo.findAllByCustomersAndCompleted(customers, isCompleted).stream()
+                            .map(UserListTrainingsGetDTO::convertToModel)
+                            .collect(Collectors.toCollection(ArrayList::new)), SUCCESSED);
+            default -> new ResponseForMobileKafkaDTO<>(new ArrayList<>(), FAILED);
+        };
     }
 
     @Override
@@ -216,14 +204,14 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
         Customers customers = customersRepo.findById(id).orElseThrow(
                 () -> new NotFoundDataException(String.format(messageSource.getMessage("error.customer.notfound", null, Locale.getDefault()), "id " + id))
         );
-        return new ResponseDTO<>(userListTrainingsRepo.findAllByCustomersAndLikeTrain(customers, isLike).stream()
+        return new ResponseDTO<>(userTrainingsRepo.findAllByCustomersAndLikeTrain(customers, isLike).stream()
                 .map(UserListTrainingsGetDTO::convertToModel)
                 .collect(Collectors.toCollection(ArrayList::new)));
     }
 
     @Override
     public ResponseDTO<List<UserListTrainingsGetDTO>> getAllUserTrainings() {
-        Iterable<UserTrainings> iterable = userListTrainingsRepo.findAll();
+        Iterable<UserTrainings> iterable = userTrainingsRepo.findAll();
         return new ResponseDTO<>(StreamSupport.stream(iterable.spliterator(), false)
                 .map(UserListTrainingsGetDTO::convertToModel)
                 .collect(Collectors.toCollection(ArrayList::new)));
@@ -231,25 +219,25 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
 
     @Override
     public void isLikeTraining(Long userTrainingId, boolean isLike) {
-        UserTrainings userListTrainings = userListTrainingsRepo.findById(userTrainingId).orElseThrow(
+        UserTrainings userListTrainings = userTrainingsRepo.findById(userTrainingId).orElseThrow(
                 () -> new NotFoundDataException(String.format(messageSource.getMessage("error.user.training.notfound ", null, Locale.getDefault()), "userTrainingId " + userTrainingId))
         );
         userListTrainings.setLikeTrain(isLike);
-        userListTrainingsRepo.save(userListTrainings);
+        userTrainingsRepo.save(userListTrainings);
     }
 
     @Override
     public void isCompliteTraining(Long userTrainingId, boolean isCompl) {
-        UserTrainings userListTrainings = userListTrainingsRepo.findById(userTrainingId).orElseThrow(
+        UserTrainings userListTrainings = userTrainingsRepo.findById(userTrainingId).orElseThrow(
                 () -> new NotFoundDataException(String.format(messageSource.getMessage("error.user.training.notfound ", null, Locale.getDefault()), "userTrainingId " + userTrainingId))
         );
         userListTrainings.setCompleted(isCompl);
-        userListTrainingsRepo.save(userListTrainings);
+        userTrainingsRepo.save(userListTrainings);
     }
 
     @Override
     public void deleteUserTraining(Long userTrainingId) {
-        UserTrainings userTrainings = userListTrainingsRepo.findById(userTrainingId).orElseThrow();
+        UserTrainings userTrainings = userTrainingsRepo.findById(userTrainingId).orElseThrow();
         Customers customers = customersRepo.findById(userTrainings.getCustomers().getId()).orElseThrow(
                 () -> new NotFoundDataException(String.format(messageSource.getMessage("error.customer.notfound", null, Locale.getDefault()), "id " + userTrainings.getCustomers().getId()))
         );
@@ -263,14 +251,14 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
 
         customersRepo.save(customers);
         trainingsRepo.save(trainings);
-        userListTrainingsRepo.deleteById(userTrainingId);
+        userTrainingsRepo.deleteById(userTrainingId);
     }
 
     /*Подумать над типизацией метода и слиянием isLike и isComplete*/
     @Override
     public ResponseDTO<List<TrainingsDTO>> isLikeUserTraining(String token) {
         Long id = jwtUtils.extractUserId(token);
-        return new ResponseDTO<>(userListTrainingsRepo.findAllByCustomers(customersRepo.findById(id).orElseThrow(
+        return new ResponseDTO<>(userTrainingsRepo.findAllByCustomers(customersRepo.findById(id).orElseThrow(
                         () -> new NotFoundDataException(String.format(messageSource.getMessage("error.customer.notfound", null, Locale.getDefault()), "id " + id))
                 )).
                 stream().filter(UserTrainings::isLikeTrain).map(UserTrainings::getTrainings).map(TrainingsDTO::convertToModel).toList());
@@ -279,7 +267,7 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
     @Override
     public ResponseDTO<List<TrainingsDTO>> isCompletedUserTraining(String token) {
         Long id = jwtUtils.extractUserId(token);
-        return new ResponseDTO<>(userListTrainingsRepo.findAllByCustomers(customersRepo.findById(id).orElseThrow(
+        return new ResponseDTO<>(userTrainingsRepo.findAllByCustomers(customersRepo.findById(id).orElseThrow(
                         () -> new NotFoundDataException(String.format(messageSource.getMessage("error.customer.notfound", null, Locale.getDefault()), "id " + id))
                 ))
                 .stream().filter(UserTrainings::isCompleted).map(UserTrainings::getTrainings).map(TrainingsDTO::convertToModel).toList());
