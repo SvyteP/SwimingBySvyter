@@ -4,6 +4,8 @@ import com.svyter.spring.swimingbysvyter.dto.TrainingsDTO;
 import com.svyter.spring.swimingbysvyter.dto.UserListTrainingsGetDTO;
 import com.svyter.spring.swimingbysvyter.dto.base.ResponseDTO;
 import com.svyter.spring.swimingbysvyter.dto.kafka.ResponseForMobileKafkaDTO;
+import com.svyter.spring.swimingbysvyter.entity.Customers;
+import com.svyter.spring.swimingbysvyter.entity.GenerationRequest;
 
 import java.util.List;
 
@@ -30,4 +32,5 @@ public interface UserListTrainingsService {
 
     ResponseDTO<List<UserListTrainingsGetDTO>> getIsLikeUserTrainings(String token, Boolean isFavorite);
 
+    void oldCreateUserTraining(Customers customers, GenerationRequest request);
 }

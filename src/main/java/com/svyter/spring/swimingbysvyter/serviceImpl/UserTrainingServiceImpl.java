@@ -51,6 +51,7 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
         Customers customers = customersRepo.findById(id).orElseThrow(
                 () -> new NotFoundDataException(String.format(messageSource.getMessage("error.customer.notfound", null, Locale.getDefault()), "id " + id))
         );
+
         Questioner questioner = customers.getQuestioner();
         List<TrainingsDTO> previousWorkouts = userTrainingsRepo.findAllByCustomers(customers).stream().map(UserTrainings::getTrainings)
                 .map(TrainingsDTO::convertToModel)
@@ -64,6 +65,13 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
 
         if (request.getState().equals(RequestStatuses.SUCCESSED) && !isRelevation) {
             return new ResponseForMobileKafkaDTO<>(getIsCompletedUserTrainings(token, false).getData(), request.getState());
+        }
+
+        if (isRelevation) {
+            if (checkRelevanceTraining(customers.getUserTrainings(), customers)) {
+                removeNoCompletedTrainings(customers.getUserTrainings(), userTrainingsRepo);
+            }
+            request.setState(CREATED);
         }
 
         request.setState(msgSender.send(sendTopicName,
@@ -87,51 +95,37 @@ public class UserTrainingServiceImpl implements UserListTrainingsService {
         return new ResponseForMobileKafkaDTO<>(new ArrayList<>(), request.getState());
     }
 
-    /**
-     * @deprecated Метод для подбора тренировок из БД, не используется при интеграции с генеративным сервисом
-     */
-    @Deprecated
-    public ResponseDTO<List<UserListTrainingsGetDTO>> oldCreateUserTraining(String token, Boolean isRelevation) {
-        Long id = jwtUtils.extractUserId(token);
-        Customers customers = customersRepo.findById(id).orElseThrow(
-                () -> new NotFoundDataException(String.format(messageSource.getMessage("error.customer.notfound", null, Locale.getDefault()), "id " + id))
-        );
+    @Override
+    public void oldCreateUserTraining(Customers customers, GenerationRequest request) {
 
-        if (isRelevation) {
-            if (checkRelevanceTraining(customers.getUserTrainings(), customers)) {
-                removeNoCompletedTrainings(customers.getUserTrainings(), userTrainingsRepo);
+        if (checkRelevanceTraining(customers.getUserTrainings(), customers)) {
+            removeNoCompletedTrainings(customers.getUserTrainings(), userTrainingsRepo);
+        }
+
+        Questioner questioner = customers.getQuestioner();
+        List<Long> inventoriesId = customers.getInventories().stream().map(Inventory::getId).collect(Collectors.toCollection(ArrayList::new));
+        List<Trainings> trainings;
+
+        if (!inventoriesId.isEmpty()) {
+            trainings = trainingsRepo.findByInventoriesIdAndComplexityIdAndCountInventoriesId(inventoriesId, questioner.getComplexity().getId());
+        } else {
+            trainings = trainingsRepo.findByComplexityIdAndNullInventoriesId(questioner.getComplexity().getId());
+        }
+        int allCountTrain = questioner.getCountWeek() * questioner.getCountTrainOneWeek();
+        if (trainings.isEmpty()) {
+            throw new NotFoundDataException(messageSource.getMessage("error.training.notfound.for.user", null, Locale.getDefault()));
+        }
+
+        List<UserTrainings> userTrainings = new ArrayList<>();
+        while (allCountTrain > 0) {
+            for (Trainings train : trainings) {
+                userTrainings.add(UserTrainingsUtils.createUserTrainings(train, customers, userTrainingsRepo));
+                allCountTrain--;
+                if (allCountTrain == 0) break;
             }
         }
 
-        if (customers.getUserTrainings().stream().allMatch(UserTrainings::isCompleted)) {
-            Questioner questioner = customers.getQuestioner();
-            List<Long> inventoriesId = customers.getInventories().stream().map(Inventory::getId).collect(Collectors.toCollection(ArrayList::new));
-            List<Trainings> trainings;
-
-            if (!inventoriesId.isEmpty()) {
-                trainings = trainingsRepo.findByInventoriesIdAndComplexityIdAndCountInventoriesId(inventoriesId, questioner.getComplexity().getId());
-            } else {
-                trainings = trainingsRepo.findByComplexityIdAndNullInventoriesId(questioner.getComplexity().getId());
-            }
-            int allCountTrain = questioner.getCountWeek() * questioner.getCountTrainOneWeek();
-            if (trainings.isEmpty()) {
-                throw new NotFoundDataException(messageSource.getMessage("error.training.notfound.for.user", null, Locale.getDefault()));
-            }
-
-            List<UserTrainings> userTrainings = new ArrayList<>();
-            while (allCountTrain > 0) {
-                for (Trainings train : trainings) {
-                    userTrainings.add(UserTrainingsUtils.createUserTrainings(train, customers, userTrainingsRepo));
-                    allCountTrain--;
-                    if (allCountTrain == 0) break;
-                }
-            }
-
-
-            return new ResponseDTO<>(userTrainings.stream().map(UserListTrainingsGetDTO::convertToModel)
-                    .collect(Collectors.toCollection(ArrayList::new)));
-        }
-        return getIsCompletedUserTrainings(token, false);
+        request.setState(!userTrainings.isEmpty() ? SUCCESSED : FAILED);
     }
 
     private boolean checkRelevanceTraining(List<UserTrainings> userTrainings, Customers customer) {

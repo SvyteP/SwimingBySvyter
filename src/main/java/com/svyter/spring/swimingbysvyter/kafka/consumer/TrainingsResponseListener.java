@@ -6,14 +6,19 @@ import com.svyter.spring.swimingbysvyter.entity.GenerationRequest;
 import com.svyter.spring.swimingbysvyter.entity.Trainings;
 import com.svyter.spring.swimingbysvyter.helpers.UserTrainingsUtils;
 import com.svyter.spring.swimingbysvyter.repo.*;
+import com.svyter.spring.swimingbysvyter.service.UserListTrainingsService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import static com.svyter.spring.swimingbysvyter.helpers.RequestStatuses.FAILED;
 import static com.svyter.spring.swimingbysvyter.helpers.RequestStatuses.SUCCESSED;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TrainingsResponseListener implements KafkaListeners<TrainingsKafkaResponseDTO> {
@@ -23,12 +28,14 @@ public class TrainingsResponseListener implements KafkaListeners<TrainingsKafkaR
     private final TrainingsRepo trainingsRepo;
     private final CustomersRepo customersRepo;
     private final UserTrainingsRepo userTrainingsRepo;
+    private final UserListTrainingsService userListTrainingsService;
 
     @KafkaListener(
             topics = "${trainings.response.topic}",
             groupId = "${spring.kafka.consumer.group-id}"
     )
     @Override
+    @Transactional
     public void listen(TrainingsKafkaResponseDTO dto) {
         GenerationRequest request = generationRequestRepo.findByIdAndCustomers_Id(dto.requestId(), dto.customerId());
         Customers customers = request.getCustomers();
@@ -47,7 +54,11 @@ public class TrainingsResponseListener implements KafkaListeners<TrainingsKafkaR
         trainings.forEach(it ->
                 UserTrainingsUtils.createUserTrainings(it, customers, userTrainingsRepo)
         );
-        request.setState(SUCCESSED);
+        request.setState(dto.status());
         generationRequestRepo.save(request);
+
+        if (request.getState() == FAILED){
+            userListTrainingsService.oldCreateUserTraining(customers, request);
+        }
     }
 }
