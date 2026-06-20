@@ -1,7 +1,8 @@
 package com.svyter.spring.swimingbysvyter.controller;
 
-import com.svyter.spring.swimingbysvyter.model.InventoryModel;
+import com.svyter.spring.swimingbysvyter.dto.InventoryRegDTO;
 import com.svyter.spring.swimingbysvyter.service.InventoryService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -10,89 +11,59 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Inventory", description = "Controller for inventory")
 @RestController
 @Validated
 @RequestMapping("/inventory")
 public class InventoryController {
     private final InventoryService inventoryService;
+
     @Autowired
     public InventoryController(InventoryService inventoryService) {
         this.inventoryService = inventoryService;
     }
-    @PostMapping()
-    public ResponseEntity createInventory(@RequestBody InventoryModel inventoryModel)
-    {
-        try {
-            inventoryService.createInventory(inventoryModel);
-            return ResponseEntity.ok().body(HttpStatus.CREATED);
 
-        }
-        catch (Exception e)
-        {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    @PostMapping("/create")
+    public ResponseEntity<?> createInventory(@RequestBody InventoryRegDTO inventoryRegDTO) {
+        inventoryService.createInventory(inventoryRegDTO);
+        return ResponseEntity.ok().body(new ResponseEntity<HttpStatus>(HttpStatus.CREATED));
     }
+
     @GetMapping
-    public ResponseEntity readInventories()
-    {
-        try {
-            return ResponseEntity.ok().body(inventoryService.readInventories());
+    public ResponseEntity<?> getInventoriesWithToken(@RequestHeader(value = "Authorization") String token) {
+        return ResponseEntity.ok().body(inventoryService.getInventoriesWithToken(token));
+    }
 
-        }
-        catch (Exception e)
-        {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    @GetMapping("get")
+    public ResponseEntity<?> getInventories(){
+        return ResponseEntity.ok().body(inventoryService.getInventories());
     }
-    @GetMapping("/{id}")
-    public ResponseEntity readInventory(@PathVariable Long id)
-    {
-        try {
-            return ResponseEntity.ok().body(inventoryService.readInventory(id));
-        }
-        catch (Exception e)
-        {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+
+
+    @GetMapping("/{idInv}")
+    public ResponseEntity<?> getInventory(@RequestHeader(value = "Authorization") String token,
+                                       @PathVariable Long idInv) {
+        return ResponseEntity.ok().body(inventoryService.getInventory(token, idInv));
     }
+
     @PutMapping("/{id}")
-    public ResponseEntity editInventory(@RequestBody InventoryModel inventoryModel
-                                        ,@PathVariable Long id)
-    {
-        try {
-            inventoryService.editInventory(inventoryModel,id);
-            return ResponseEntity.ok().body(HttpStatus.OK);
-        }
-        catch (Exception e)
-        {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<?> editInventory(@RequestBody InventoryRegDTO inventoryRegDTO
+            , @PathVariable Long id) {
+        inventoryService.editInventory(inventoryRegDTO, id);
+        return ResponseEntity.ok().body(new ResponseEntity<HttpStatus>(HttpStatus.OK));
     }
+
     @DeleteMapping("/{id}")
-    public ResponseEntity delInventory(@PathVariable Long id)
-    {
-        try {
-            inventoryService.delInventory(id);
-            return ResponseEntity.ok().body(HttpStatus.OK);
-        }
-        catch (Exception e)
-        {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<?> delInventory(@PathVariable Long id) {
+        inventoryService.delInventory(id);
+        return ResponseEntity.ok().body(new ResponseEntity<HttpStatus>(HttpStatus.OK));
     }
 
-    @PutMapping("/set/{id}")
-    public ResponseEntity setInventory(@RequestBody List<InventoryModel> inventoryModels,@PathVariable Long id)
-    {
-        try {
-            inventoryService.setInventory(inventoryModels,id);
-            return ResponseEntity.ok().body(HttpStatus.OK);
-        }
-        catch (Exception e)
-        {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    @PutMapping("/set")
+    public ResponseEntity<?> setInventory(@RequestBody List<Long> inventoriesDTO,
+                                       @RequestHeader(value = "Authorization") String token) {
+        inventoryService.setInventory(inventoriesDTO, token);
+        return ResponseEntity.ok().body(new ResponseEntity<HttpStatus>(HttpStatus.OK));
     }
-
 
 }

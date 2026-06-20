@@ -1,6 +1,6 @@
 package com.svyter.spring.swimingbysvyter.entity;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import lombok.Data;
 
 @Data
@@ -17,6 +17,10 @@ public class Result {
     private String m100;
     @Column(name = "m200")
     private String m200;
-    @Column(name = "mainExer")
+    @Column(name = "main_exer")
     private String mainExer;
+
+    @OneToOne
+    @JoinColumn(name = "user_trainings_id")
+    private UserTrainings userTrainings;
 }

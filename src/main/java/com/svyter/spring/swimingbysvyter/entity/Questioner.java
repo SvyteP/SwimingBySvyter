@@ -1,8 +1,8 @@
 package com.svyter.spring.swimingbysvyter.entity;
 
-import javax.persistence.*;
-
-import com.svyter.spring.swimingbysvyter.model.CustomersGetModel;
+import com.svyter.spring.swimingbysvyter.dto.ComplexityDTO;
+import com.svyter.spring.swimingbysvyter.dto.CustomersGetDTO;
+import jakarta.persistence.*;
 import lombok.Data;
 
 @Data
@@ -12,32 +12,34 @@ public class Questioner {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "langthPool")
-    private int langthPool;
+    @Column(name = "length_pool")
+    private int lengthPool;
     @Column(name = "gender")
     private String gender;
     @Column(name = "age")
     private int age;
-    @Column(name = "levelTrain")
-    private String levelTrain;
-    @Column(name = "timeTrain")
+
+    @Column(name = "time_train")
     private int timeTrain;
-    @Column(name = "countWeek")
+    @Column(name = "count_week")
     private int countWeek;
-    @Column(name = "countTrainOneWeek")
+    @Column(name = "count_train_one_week")
     private int countTrainOneWeek;
-    @OneToOne
-    @JoinColumn(name = "customers")
+
+    @ManyToOne
+    @JoinColumn(name = "complexity_id")
+    private Complexity complexity;
+
+    @OneToOne(cascade = CascadeType.ALL, mappedBy = "questioner")
     private Customers customers;
 
     public Questioner() {
     }
 
-    public Questioner(int langthPool, String gender, int age, String levelTrain, int timeTrain, int countWeek, int countTrainOneWeek, Customers customers) {
-        this.langthPool = langthPool;
+    public Questioner(int langthPool, String gender, int age, int timeTrain, int countWeek, int countTrainOneWeek, Customers customers) {
+        this.lengthPool = langthPool;
         this.gender = gender;
         this.age = age;
-        this.levelTrain = levelTrain;
         this.timeTrain = timeTrain;
         this.countWeek = countWeek;
         this.countTrainOneWeek = countTrainOneWeek;
@@ -48,14 +50,14 @@ public class Questioner {
     public String toString() {
         return "Questioner{" +
                 "id=" + id +
-                ", langthPool=" + langthPool +
+                ", lengthPool=" + lengthPool +
                 ", gender='" + gender + '\'' +
                 ", age=" + age +
-                ", levelTrain='" + levelTrain + '\'' +
+                ", complexity='" + (complexity != null ? ComplexityDTO.convertToModel(complexity).toString() : "null") + '\'' +
                 ", timeTrain=" + timeTrain +
                 ", countWeek=" + countWeek +
                 ", countTrainOneWeek=" + countTrainOneWeek +
-                ", customers=" + CustomersGetModel.convertCustomersToModel(customers) +
+                ", customers=" + CustomersGetDTO.convertCustomersToModel(customers) +
                 '}';
     }
 }

@@ -1,9 +1,9 @@
 package com.svyter.spring.swimingbysvyter.entity;
 
-import javax.persistence.*;
-
-import com.svyter.spring.swimingbysvyter.model.InventoryModel;
-import com.svyter.spring.swimingbysvyter.model.QuestionerModel;
+import com.svyter.spring.swimingbysvyter.dto.InventoryRegDTO;
+import com.svyter.spring.swimingbysvyter.dto.QuestionerDTO;
+import com.svyter.spring.swimingbysvyter.dto.UserListTrainingsGetDTO;
+import jakarta.persistence.*;
 import lombok.Data;
 
 import java.util.ArrayList;
@@ -22,27 +22,35 @@ public class Customers {
     private String pass;
     @Column(name = "email")
     private String email;
-    @Column(name = "is_admin")
-    private String isAdmin;
 
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "customers")
-    private List <Categories> categories;
+    @ManyToOne
+    @JoinColumn(name = "categories_id")
+    private Categories category;
 
-    @OneToMany(cascade = CascadeType.ALL,mappedBy = "customers")
-    private List <UserListTrainings> userListTrainings;
+    @OneToMany(mappedBy = "customers", fetch = FetchType.EAGER)
+    private List<UserTrainings> userTrainings;
 
-    @OneToOne(cascade = CascadeType.ALL,mappedBy = "customers")
+    @OneToOne
+    @JoinColumn(name = "questioner_id")
     private Questioner questioner;
 
-    @ManyToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name="inventories")
-    private List <Inventory> inventories;
+    @OneToMany(mappedBy = "customers")
+    private List<GenerationRequest> generationRequest;
 
-    public Customers(String name, String pass, String email, String isAdmin) {
+    @ManyToMany(cascade = CascadeType.ALL)
+    @JoinTable(
+            name = "customers_has_inventory",
+            joinColumns = @JoinColumn(name = "customers_id"),
+            inverseJoinColumns = @JoinColumn(name = "inventory_id")
+    )
+    private List<Inventory> inventories;
+
+    public Customers(String name, String pass, String email) {
         this.name = name;
         this.pass = pass;
         this.email = email;
-        this.isAdmin = isAdmin;
+        this.userTrainings = new ArrayList<>();
+        this.inventories = new ArrayList<>();
     }
 
     public Customers() {
@@ -56,11 +64,10 @@ public class Customers {
                 ", name='" + name + '\'' +
                 ", pass='" + pass + '\'' +
                 ", email='" + email + '\'' +
-                ", isAdmin='" + isAdmin + '\'' +
-                ", categories=" + categories +
-                ", userListTrainings=" + userListTrainings +
-                ", questioner=" + QuestionerModel.questionerConvertor(questioner)+
-                ", inventories=" + inventories.stream().map(InventoryModel::convertToModel).toList() +
+                ", categories=" + (category != null ? category.getName() : "null") +
+                ", userListTrainings=" + (userTrainings != null ? userTrainings.stream().map(UserListTrainingsGetDTO::convertToModel).toList().toString() : "null") +
+                ", questioner=" + (questioner != null ? QuestionerDTO.questionerConvertor(questioner).toString() : "null") +
+                ", inventories=" + (inventories != null ? inventories.stream().map(InventoryRegDTO::convertToModel).toList().toString() : "null") +
                 '}';
     }
 }

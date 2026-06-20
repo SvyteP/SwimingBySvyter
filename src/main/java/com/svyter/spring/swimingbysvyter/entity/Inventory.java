@@ -1,8 +1,7 @@
 package com.svyter.spring.swimingbysvyter.entity;
 
-import javax.persistence.*;
-
-import com.svyter.spring.swimingbysvyter.model.CustomersGetModel;
+import com.svyter.spring.swimingbysvyter.dto.CustomersGetDTO;
+import jakarta.persistence.*;
 import lombok.Data;
 
 import java.util.List;
@@ -16,8 +15,10 @@ public class Inventory {
     private Long id;
     @Column(name = "name")
     private String name;
-    @ManyToMany(mappedBy = "inventoryList")
+
+    @ManyToMany(mappedBy = "inventories")
     private List<Trainings> trainingsList;
+
     @ManyToMany(mappedBy = "inventories")
     private List<Customers> customers;
 
@@ -34,7 +35,7 @@ public class Inventory {
                 "id=" + id +
                 ", name='" + name + '\'' +
                 ", trainingsList=" + trainingsList +
-                ", customers=" + customers.stream().map(CustomersGetModel::convertCustomersToModel).toList() +
+                ", customers=" + customers.stream().map(CustomersGetDTO::convertCustomersToModel).toList() +
                 '}';
     }
 }

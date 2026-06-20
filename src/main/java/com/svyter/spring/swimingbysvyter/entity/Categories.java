@@ -1,7 +1,11 @@
 package com.svyter.spring.swimingbysvyter.entity;
 
-import javax.persistence.*;
+import com.svyter.spring.swimingbysvyter.dto.CustomersGetDTO;
+import jakarta.persistence.*;
 import lombok.Data;
+
+import java.util.Arrays;
+import java.util.List;
 
 @Data
 @Entity
@@ -12,7 +16,15 @@ public class Categories {
     private Long id;
     @Column(name = "name")
     private String name;
-    @ManyToOne
-    @JoinColumn(name = "customers")
-    private Customers customers;
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "category")
+    private List<Customers> customers;
+
+    @Override
+    public String toString() {
+        return "Categories{" +
+                "name='" + name + '\'' +
+                ", id=" + id +
+                ", customers=" + Arrays.toString(customers.stream().map(CustomersGetDTO::convertCustomersToModel).toArray()) +
+                '}';
+    }
 }

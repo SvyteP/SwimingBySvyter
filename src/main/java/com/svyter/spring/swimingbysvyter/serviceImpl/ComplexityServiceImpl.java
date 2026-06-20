@@ -1,87 +1,66 @@
 package com.svyter.spring.swimingbysvyter.serviceImpl;
 
-import com.svyter.spring.swimingbysvyter.dto.ComplexityRepo;
-import com.svyter.spring.swimingbysvyter.dto.TrainingsRepo;
+import com.svyter.spring.swimingbysvyter.dto.ComplexityDTO;
+import com.svyter.spring.swimingbysvyter.dto.base.ResponseDTO;
 import com.svyter.spring.swimingbysvyter.entity.Complexity;
-import com.svyter.spring.swimingbysvyter.entity.Trainings;
-import com.svyter.spring.swimingbysvyter.model.ComplexityModel;
-import com.svyter.spring.swimingbysvyter.model.TrainingsModel;
+import com.svyter.spring.swimingbysvyter.exception.DataAlreadyExistException;
+import com.svyter.spring.swimingbysvyter.exception.NotFoundDataException;
+import com.svyter.spring.swimingbysvyter.repo.ComplexityRepo;
 import com.svyter.spring.swimingbysvyter.service.ComplexityService;
-import com.svyter.spring.swimingbysvyter.service.TrainingsService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class ComplexityServiceImpl implements ComplexityService {
 
     private final ComplexityRepo complexityRepo;
+    private final MessageSource messageSource;
+
     @Autowired
-    public ComplexityServiceImpl(ComplexityRepo complexityRepo) {
+    public ComplexityServiceImpl(ComplexityRepo complexityRepo, MessageSource messageSource) {
         this.complexityRepo = complexityRepo;
+        this.messageSource = messageSource;
     }
 
     @Override
-    public void createComplexity(ComplexityModel complexityModel) {
-        try{
-           if (complexityRepo.existsByName(complexityModel.getName())){
-               throw new RuntimeException("Указанный уровень сложности уже существует!");
-           }
-            complexityRepo.save(new Complexity(complexityModel.getName()));
-
+    public void createComplexity(ComplexityDTO complexityDTO) {
+        if (complexityRepo.existsByName(complexityDTO.getName())) {
+            throw new DataAlreadyExistException(
+                    String.format(messageSource.getMessage("error.complexity.already.exist", null, Locale.getDefault()), "name: " + complexityDTO.getName())
+            );
         }
-        catch (Exception e){
-            throw new RuntimeException(e.getMessage());
-        }
+        complexityRepo.save(new Complexity(complexityDTO.getName()));
     }
 
     @Override
-    public List<ComplexityModel> readComplexities() {
-        try {
-            return complexityRepo.findAll().stream().map(ComplexityModel :: convertToModel).toList(); //Изменить!
-
-        }
-        catch (Exception e)
-        {
-            throw new RuntimeException(e.getMessage());
-        }
+    public ResponseDTO<List<ComplexityDTO>> readComplexities() {
+        return new ResponseDTO<>(complexityRepo.findAll().stream().map(ComplexityDTO::convertToModel).toList()); //Изменить!
     }
 
     @Override
-    public ComplexityModel readComplexity(Long id) {
-        try{
-        return ComplexityModel.convertToModel(complexityRepo.findById(id).orElseThrow());
-
-        }
-        catch (Exception e)
-        {
-            throw new RuntimeException(e.getMessage());
-        }
+    public ResponseDTO<ComplexityDTO> readComplexity(Long id) {
+        return new ResponseDTO<>(ComplexityDTO.convertToModel(complexityRepo.findById(id)
+                .orElseThrow(() -> new NotFoundDataException(
+                        String.format(messageSource.getMessage("error.complexity.notfound", null, Locale.getDefault()), "id " + id))
+                )));
     }
 
     @Override
-    public void editComplexity(ComplexityModel complexityModel, Long id) {
-        try{
-        Complexity complexity = complexityRepo.findById(id).orElseThrow();
-        complexity.setName(complexityModel.getName());
+    public void editComplexity(ComplexityDTO complexityDTO, Long id) {
 
-        }
-        catch (Exception e)
-        {
-            throw new RuntimeException(e.getMessage());
-        }
+        Complexity complexity = complexityRepo.findById(id).orElseThrow(() -> new NotFoundDataException(
+                String.format(messageSource.getMessage("error.complexity.notfound", null, Locale.getDefault()), "id " + id)
+        ));
+        complexity.setName(complexityDTO.getName());
+        complexityRepo.save(complexity);
     }
 
     @Override
     public void delComplexity(Long id) {
-        try {
-            complexityRepo.deleteById(id);
-        }
-        catch (Exception e)
-        {
-            throw new RuntimeException(e.getMessage());
-        }
-
+        complexityRepo.deleteById(id);
     }
 }
